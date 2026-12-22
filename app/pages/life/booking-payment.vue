@@ -8,6 +8,8 @@ const lineStore = useLineStore()
 const bookingFormStore = useBookingFormStore()
 const bookingStore = useBookingStore()
 
+const { checkout } = useNewebpayCheckout()
+
 const isSubmitting = ref(false)
 const submitError = ref('')
 const showConfirmModal = ref(false)
@@ -28,7 +30,8 @@ function formatDate(date: string) {
 
 // 確認送出訂單並導向藍新金流付款頁
 async function confirmSubmit() {
-  if (!bookingFormStore.pickupLocation || !bookingFormStore.deliveryLocation) {
+  const plan = bookingFormStore.selectedPlan
+  if (!plan || !bookingFormStore.pickupLocation || !bookingFormStore.deliveryLocation) {
     submitError.value = '請先填寫預約資料'
     showConfirmModal.value = false
     return
@@ -56,6 +59,7 @@ async function confirmSubmit() {
       platformOrderId: bookingFormStore.platformOrderId || undefined,
       platformPhone: bookingFormStore.recipientPhone || undefined,
       servicePlan: bookingFormStore.serviceType,
+      servicePlanId: plan.id,
     })
 
     bookingFormStore.setCreatedOrder(newOrder.id, newOrder.voucherId)
@@ -64,51 +68,20 @@ async function confirmSubmit() {
     sessionStorage.setItem('payment_order_id', newOrder.id)
     sessionStorage.setItem('payment_voucher_id', newOrder.voucherId ?? '')
 
-    // Step 2: 向 server 取得藍新加密參數
-    const serviceLabel = bookingFormStore.serviceType === 'round_trip' ? '雙程套票' : '單程運送'
-    const itemDesc = `行李寄送-${serviceLabel}x${bookingFormStore.luggageCount}件`
+    // Step 2: 前往藍新付款頁
+    const itemDesc = `行李寄送-${plan.name}x${bookingFormStore.luggageCount}件`
 
-    const { apiFetch } = useApiFetch()
-    const paymentParams = await apiFetch<{
-      merchantId: string
-      tradeInfo: string
-      tradeSha: string
-      version: string
-      apiUrl: string
-    }>('/api/payment/create', {
-      method: 'POST',
-      body: {
-        // 金額由 server 依後台費用明細決定，這裡不傳
-        orderId: newOrder.id,
-        itemDesc,
-        paymentMethod: bookingFormStore.paymentMethod,
-      },
+    const isRedirecting = await checkout({
+      orderId: newOrder.id,
+      itemDesc,
+      paymentMethod: bookingFormStore.paymentMethod,
     })
 
     showConfirmModal.value = false
 
-    // Step 3: 動態建立隱藏表單並送出至藍新付款頁
-    const form = document.createElement('form')
-    form.method = 'POST'
-    form.action = paymentParams.apiUrl
-
-    const fields: Record<string, string> = {
-      MerchantID: paymentParams.merchantId,
-      TradeInfo: paymentParams.tradeInfo,
-      TradeSha: paymentParams.tradeSha,
-      Version: paymentParams.version,
-    }
-
-    for (const [name, value] of Object.entries(fields)) {
-      const input = document.createElement('input')
-      input.type = 'hidden'
-      input.name = name
-      input.value = value
-      form.appendChild(input)
-    }
-
-    document.body.appendChild(form)
-    form.submit()
+    // 訂單已經建好了，留在這頁再送一次會變成兩筆，改到訂單詳情重新付款
+    if (!isRedirecting)
+      await router.replace(`/life/my-bookings/${newOrder.id}`)
   }
   catch (err) {
     submitError.value = err instanceof Error ? err.message : '建立訂單失敗，請稍後再試'
@@ -273,7 +246,7 @@ async function confirmSubmit() {
           <div class="mb-4 flex flex-col gap-1">
             <div class="flex items-center justify-between text-base">
               <span class="text-neutral-600">服務方案</span>
-              <span class="text-neutral-900">{{ bookingFormStore.serviceType === 'round_trip' ? '雙程套票' : '單程運送' }}</span>
+              <span class="text-neutral-900">{{ bookingFormStore.selectedPlan?.name ?? '—' }}</span>
             </div>
             <div class="flex items-center justify-between text-base">
               <span class="text-neutral-600">單價</span>
@@ -434,7 +407,7 @@ async function confirmSubmit() {
             訂單送出後無法自行修改！
           </p>
           <p class="text-neutral-900">
-            如需改期/更換民宿，請於「使用日前一天 18:00 前」聯繫客服協助。
+            如需改期/更換民宿，請於「使用日前一天 {{ CHANGE_BY }} 前」聯繫客服協助。
           </p>
         </div>
         <div class="flex gap-2">

@@ -82,3 +82,18 @@ export function decryptTradeInfo(
     return result
   }
 }
+
+/**
+ * 送給藍新的商店訂單編號：訂單編號加上時間。
+ *
+ * 藍新不接受重複的編號，沿用同一個的話，客人刷卡失敗後重新付款會被拒。
+ * 做法與官網一致，後台退款時會從交易明細取回當初送出的完整編號。
+ */
+export function merchantOrderNoOf(orderNumber: string) {
+  return `${orderNumber}_${Date.now().toString(36)}`
+}
+
+/** 從藍新回傳的商店訂單編號還原訂單編號；沒有底線的是舊格式，本身就是訂單編號 */
+export function orderNumberOfMerchantNo(merchantOrderNo: string) {
+  return merchantOrderNo.split('_')[0] || merchantOrderNo
+}

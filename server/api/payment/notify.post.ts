@@ -18,6 +18,10 @@ export default defineEventHandler(async (event) => {
     return sendRedirect(event, `/life/booking-complete?Status=FAILED&reason=${callback.reason}`, 302)
   }
 
+  // 帶上訂單編號，讓完成頁不必依賴 sessionStorage 才能顯示訂單內容
+  // （分頁被關閉、在新分頁開啟或重新整理時 sessionStorage 都會取不到）
+  const orderNo = encodeURIComponent(callback.orderNumber!)
+
   if (callback.status !== 'SUCCESS') {
     console.error('[payment] 藍新回傳非 SUCCESS', {
       status: callback.status,
@@ -27,18 +31,14 @@ export default defineEventHandler(async (event) => {
     // 帶上藍新的說明原文，完成頁直接顯示；失敗代碼的中文對照只有藍新規格書有，
     // 我方自行翻譯只會猜錯，因此不做轉換
     const message = encodeURIComponent((callback.message || '').slice(0, 100))
-    return sendRedirect(event, `/life/booking-complete?Status=FAILED&reason=newebpay-status&code=${code}&message=${message}`, 302)
+    return sendRedirect(event, `/life/booking-complete?Status=FAILED&reason=newebpay-status&code=${code}&message=${message}&orderNo=${orderNo}`, 302)
   }
 
   const outcome = await markOrderPaid(
-    callback.merchantOrderNo!,
+    callback.orderNumber!,
     callback.amount,
     callback.tradeData!,
   )
-
-  // 帶上訂單編號，讓完成頁不必依賴 sessionStorage 才能顯示訂單內容
-  // （分頁被關閉、在新分頁開啟或重新整理時 sessionStorage 都會取不到）
-  const orderNo = encodeURIComponent(callback.merchantOrderNo!)
 
   if (outcome === 'amount-mismatch') {
     return sendRedirect(event, `/life/booking-complete?Status=FAILED&reason=amount-mismatch&orderNo=${orderNo}`, 302)
