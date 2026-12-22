@@ -68,7 +68,8 @@ verify 端點確認 token 有效且 `client_id` 屬於本 channel，再由 profi
 會自動更新；ID token 僅 1 小時且不會更新，逾期後 `liff.isLoggedIn()` 仍為
 true，會造成反覆被拒。
 
-例外（維持公開）：`delivery-points`（配送點清單）、`payment/notify`
+例外（維持公開）：`delivery-points`（配送點清單）、`service-plans`（LINE 專用方案，
+名稱和價格在後台「價格管理」設定，不要在這裡寫死價格）、`payment/notify`
 （藍新伺服器回呼，加驗證會直接壞掉）。
 
 ## 呼叫 Backstation

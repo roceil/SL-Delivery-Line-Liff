@@ -1,4 +1,4 @@
-import type { KlookOrder, Location, PlatformType, TripOrder } from '~/types/booking'
+import type { KlookOrder, LinePlan, Location, PlatformType, TripOrder } from '~/types/booking'
 
 export type ServiceType = 'round_trip' | 'one_way'
 export type PaymentMethod = 'line_pay' | 'credit_card' | 'apple_pay'
@@ -11,7 +11,17 @@ export const useBookingFormStore = defineStore('booking-form', () => {
   const platformOrder = ref<TripOrder | KlookOrder | null>(null)
 
   // 表單欄位
-  const serviceType = ref<ServiceType>('round_trip')
+  const plans = ref<LinePlan[]>([])
+  const plansLoading = ref(false)
+  const plansError = ref('')
+  const selectedPlanId = ref<number | null>(null)
+  const selectedPlan = computed(() => plans.value.find(plan => plan.id === selectedPlanId.value) ?? null)
+  // 雙程或單程由方案決定；方案還沒載入時先當雙程（畫面預設會有回程日期）
+  const serviceType = computed<ServiceType>(() => {
+    if (selectedPlan.value && !selectedPlan.value.isRoundTrip)
+      return 'one_way'
+    return 'round_trip'
+  })
   const luggageCount = ref(1)
   const pickupLocation = ref<Location | null>(null)
   const deliveryLocation = ref<Location | null>(null)
@@ -30,8 +40,28 @@ export const useBookingFormStore = defineStore('booking-form', () => {
   const createdVoucherId = ref<string | null>(null)
 
   // 計算金額
-  const unitPrice = computed(() => serviceType.value === 'round_trip' ? 300 : 150)
+  const unitPrice = computed(() => selectedPlan.value?.price ?? 0)
   const totalPrice = computed(() => unitPrice.value * luggageCount.value)
+
+  /** 載入 LINE 方案；還沒選、或選的方案已經下架時，預設選第一個 */
+  async function fetchPlans() {
+    plansLoading.value = true
+    plansError.value = ''
+    try {
+      plans.value = await $fetch<LinePlan[]>('/api/service-plans')
+      if (!selectedPlan.value)
+        selectedPlanId.value = plans.value[0]?.id ?? null
+      if (plans.value.length === 0)
+        plansError.value = '目前沒有可預約的方案，請聯繫客服'
+    }
+    catch {
+      plans.value = []
+      plansError.value = '無法載入服務方案，請稍後再試'
+    }
+    finally {
+      plansLoading.value = false
+    }
+  }
 
   function setPlatformOrder(
     type: PlatformType,
@@ -55,7 +85,7 @@ export const useBookingFormStore = defineStore('booking-form', () => {
     platformOrderId.value = null
     platformOrderIdentifier.value = null
     platformOrder.value = null
-    serviceType.value = 'round_trip'
+    selectedPlanId.value = plans.value[0]?.id ?? null
     luggageCount.value = 1
     pickupLocation.value = null
     deliveryLocation.value = null
@@ -75,6 +105,11 @@ export const useBookingFormStore = defineStore('booking-form', () => {
     platformOrderId,
     platformOrderIdentifier,
     platformOrder,
+    plans,
+    plansLoading,
+    plansError,
+    selectedPlanId,
+    selectedPlan,
     serviceType,
     luggageCount,
     pickupLocation,
@@ -90,6 +125,7 @@ export const useBookingFormStore = defineStore('booking-form', () => {
     createdVoucherId,
     unitPrice,
     totalPrice,
+    fetchPlans,
     setPlatformOrder,
     setCreatedOrder,
     reset,

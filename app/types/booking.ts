@@ -67,11 +67,12 @@ export interface BookingOrder {
   qrCode?: string // Base64
 }
 
-// 服務方案單價（NT$/件），與 booking.vue 上的方案表同步
-export const SERVICE_PLAN_PRICE: Record<string, number> = {
-  one_way: 150,
-  round_trip: 300,
-  merchant: 0, // 商家代售由商家票券抵扣，顧客不另外付費
+/** LINE 專用的運送方案，名稱和價格在後台「價格管理」設定 */
+export interface LinePlan {
+  id: number
+  name: string
+  price: number
+  isRoundTrip: boolean
 }
 
 export interface UserProfile {

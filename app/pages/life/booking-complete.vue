@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import type { BookingOrder } from '~/types/booking'
-import { SERVICE_PLAN_PRICE } from '~/types/booking'
 
 definePageMeta({
   layout: 'booking-flow',
@@ -124,11 +123,13 @@ const displayServicePlanLabel = computed(() => {
     return '—'
   return displayServicePlan.value === 'round_trip' ? '雙程套票' : '單程運送'
 })
+// 剛建好的單只有方案費用，沒有加購，總額除以件數就是單價
 const displayUnitPrice = computed(() => {
-  const plan = displayServicePlan.value
-  if (!plan)
+  const total = fetchedOrder.value?.totalAmount
+  const count = fetchedOrder.value?.luggageCount
+  if (total == null || !count)
     return null
-  return SERVICE_PLAN_PRICE[plan as string] ?? null
+  return total / count
 })
 /** 總計以後台費用明細為準，即實際收款金額 */
 const displayTotalPrice = computed(() => fetchedOrder.value?.totalAmount ?? null)

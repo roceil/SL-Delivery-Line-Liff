@@ -28,7 +28,8 @@ function formatDate(date: string) {
 
 // 確認送出訂單並導向藍新金流付款頁
 async function confirmSubmit() {
-  if (!bookingFormStore.pickupLocation || !bookingFormStore.deliveryLocation) {
+  const plan = bookingFormStore.selectedPlan
+  if (!plan || !bookingFormStore.pickupLocation || !bookingFormStore.deliveryLocation) {
     submitError.value = '請先填寫預約資料'
     showConfirmModal.value = false
     return
@@ -56,6 +57,7 @@ async function confirmSubmit() {
       platformOrderId: bookingFormStore.platformOrderId || undefined,
       platformPhone: bookingFormStore.recipientPhone || undefined,
       servicePlan: bookingFormStore.serviceType,
+      servicePlanId: plan.id,
     })
 
     bookingFormStore.setCreatedOrder(newOrder.id, newOrder.voucherId)
@@ -65,8 +67,7 @@ async function confirmSubmit() {
     sessionStorage.setItem('payment_voucher_id', newOrder.voucherId ?? '')
 
     // Step 2: 向 server 取得藍新加密參數
-    const serviceLabel = bookingFormStore.serviceType === 'round_trip' ? '雙程套票' : '單程運送'
-    const itemDesc = `行李寄送-${serviceLabel}x${bookingFormStore.luggageCount}件`
+    const itemDesc = `行李寄送-${plan.name}x${bookingFormStore.luggageCount}件`
 
     const { apiFetch } = useApiFetch()
     const paymentParams = await apiFetch<{
@@ -273,7 +274,7 @@ async function confirmSubmit() {
           <div class="mb-4 flex flex-col gap-1">
             <div class="flex items-center justify-between text-base">
               <span class="text-neutral-600">服務方案</span>
-              <span class="text-neutral-900">{{ bookingFormStore.serviceType === 'round_trip' ? '雙程套票' : '單程運送' }}</span>
+              <span class="text-neutral-900">{{ bookingFormStore.selectedPlan?.name ?? '—' }}</span>
             </div>
             <div class="flex items-center justify-between text-base">
               <span class="text-neutral-600">單價</span>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { BookingOrder } from '~/types/booking'
-import { SERVICE_PLAN_PRICE } from '~/types/booking'
 
 interface Props {
   order: BookingOrder
@@ -19,16 +18,8 @@ const showVoucherButton = computed(() =>
   ['pending', 'confirmed'].includes(props.order.status),
 )
 
-// 總計（NT$）：依 servicePlan 單價 × 行李件數
-const totalAmount = computed<number | null>(() => {
-  const plan = props.order.servicePlan
-  if (!plan)
-    return null
-  const unitPrice = SERVICE_PLAN_PRICE[plan]
-  if (unitPrice == null)
-    return null
-  return unitPrice * (props.order.luggageCount ?? 0)
-})
+// 總計以後台費用明細為準，即實際收款金額
+const totalAmount = computed(() => props.order.totalAmount ?? null)
 
 // 憑證彈窗
 const showVoucherModal = ref(false)

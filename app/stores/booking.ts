@@ -38,6 +38,7 @@ export const useBookingStore = defineStore('booking', () => {
       platformOrderId?: string
       platformPhone?: string
       servicePlan?: string
+      servicePlanId?: number
       returnDate?: string
     },
   ) {
@@ -78,6 +79,8 @@ export const useBookingStore = defineStore('booking', () => {
         platformOrderId: orderData.platformOrderId || undefined,
         // 服務方案（'round_trip' | 'one_way'）— Backstation 用來計算費用、決定是否建回程任務
         servicePlan: orderData.servicePlan || undefined,
+        // LINE 方案編號，Backstation 照它的價格收費
+        servicePlanId: orderData.servicePlanId,
       }
 
       // 呼叫 Backstation API 建立訂單
@@ -250,6 +253,7 @@ export const useBookingStore = defineStore('booking', () => {
         pickupTime: string
         luggageCount: number
         servicePlan?: string | null
+        totalAmount?: number | null
         status: string
         pickupLocation: {
           id: string
@@ -285,6 +289,7 @@ export const useBookingStore = defineStore('booking', () => {
             pickupTime: apiOrder.pickupTime,
             luggageCount: apiOrder.luggageCount,
             servicePlan: apiOrder.servicePlan ?? null,
+            totalAmount: apiOrder.totalAmount ?? null,
             pickupLocation: {
               id: Number.parseInt(apiOrder.pickupLocation.id, 10),
               name: apiOrder.pickupLocation.name,

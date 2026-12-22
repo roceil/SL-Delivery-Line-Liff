@@ -20,6 +20,8 @@ interface CreateOrderRequest {
   platformOrderId?: string // trip_orders.id 或 klook_orders.id
   // 服務方案：'round_trip' | 'one_way'，影響費用與是否建回程任務
   servicePlan?: string
+  // LINE 方案編號；Backstation 會檢查是不是 LINE 的方案，客人改編號也拿不到別的價格
+  servicePlanId?: number
 }
 
 interface CreateOrderResponse {
