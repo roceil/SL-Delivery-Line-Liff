@@ -250,6 +250,7 @@ export const useBookingStore = defineStore('booking', () => {
         pickupTime: string
         luggageCount: number
         servicePlan?: string | null
+        paymentStatus?: string | null
         status: string
         pickupLocation: {
           id: string
@@ -280,11 +281,13 @@ export const useBookingStore = defineStore('booking', () => {
             legs: apiOrder.legs ?? null,
             userId: lineStore.userId || '',
             userName: apiOrder.lineName,
+            category: apiOrder.category,
             status: apiOrder.status as BookingStatus,
             bookingDate: apiOrder.deliveryDate,
             pickupTime: apiOrder.pickupTime,
             luggageCount: apiOrder.luggageCount,
             servicePlan: apiOrder.servicePlan ?? null,
+            paymentStatus: apiOrder.paymentStatus ?? null,
             pickupLocation: {
               id: Number.parseInt(apiOrder.pickupLocation.id, 10),
               name: apiOrder.pickupLocation.name,
@@ -375,6 +378,7 @@ export const useBookingStore = defineStore('booking', () => {
         voucherId: apiOrder.voucherId,
         userId: lineStore.userId || '',
         userName: apiOrder.lineName,
+        category: apiOrder.category,
         phone: apiOrder.phone || undefined,
         status: apiOrder.status as BookingStatus,
         bookingDate: apiOrder.deliveryDate,

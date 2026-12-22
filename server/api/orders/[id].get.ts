@@ -34,20 +34,5 @@ export default defineEventHandler(async (event): Promise<OrderDetailResponse> =>
     })
   }
 
-  // 至少要求登入。訂單擁有者的比對需由 Backstation 支援（LIFF 端無訂單歸屬資料）
-  await requireLineUserId(event)
-
-  try {
-    // 代理請求到 Backstation API
-    const response = await backstationFetch<OrderDetailResponse>(`/api/orders/${orderId}`, {
-      method: 'GET',
-    })
-
-    return response
-  }
-  catch (error) {
-    console.error('Failed to fetch order from Backstation:', error)
-
-    throw toBackstationError(error, '無法取得訂單詳情')
-  }
+  return await requireOwnOrder<OrderDetailResponse>(event, orderId)
 })
