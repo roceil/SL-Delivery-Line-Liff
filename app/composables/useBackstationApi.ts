@@ -50,6 +50,8 @@ export function useBackstationApi() {
     // 平台訂單資訊
     platformType?: string // 'trip' 或 'klook'
     platformOrderId?: string // trip_orders.id 或 klook_orders.id
+    servicePlan?: string
+    servicePlanId?: number
   }
 
   interface CreateOrderResponse {

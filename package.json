@@ -8,6 +8,7 @@
     "preinstall": "npx only-allow pnpm",
     "build": "nuxt build",
     "dev": "nuxt dev",
+    "dev:local": "doppler run -p sl-delivery-line-liff -c dev --preserve-env=NUXT_BACKSTATION_API_URL -- env ACCESS_ALLOWED_IPS= NUXT_PUBLIC_DEV_LINE_USER_ID=U00000000000000000000000000000000 nuxt dev --host 127.0.0.1",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",

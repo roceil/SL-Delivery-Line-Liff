@@ -439,14 +439,15 @@ function readImageFile(file: File): Promise<ImageData> {
         v-else
         class="flex gap-2 px-5 py-3"
       >
-        <button
+        <NuxtLink
+          to="/life/profile/contact"
           class="
             flex flex-1 items-center justify-center rounded-sm border
             border-neutral-200 bg-white px-5 py-3
           "
         >
           <span class="text-base font-medium text-neutral-700">聯繫客服</span>
-        </button>
+        </NuxtLink>
         <button
           class="
             flex flex-1 items-center justify-center rounded-sm bg-primary-300

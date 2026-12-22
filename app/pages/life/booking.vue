@@ -30,6 +30,7 @@ const isFormValid = computed(() => {
   return (
     hasScrolledToBottom.value
     && bookingFormStore.agreeToTerms
+    && bookingFormStore.selectedPlan !== null
     && bookingFormStore.pickupLocation !== null
     && bookingFormStore.deliveryLocation !== null
     && bookingFormStore.bookingDate !== ''
@@ -42,6 +43,7 @@ const isFormValid = computed(() => {
 onMounted(async () => {
   await Promise.all([
     locationsStore.fetchLocations(),
+    bookingFormStore.fetchPlans(),
     profileStore.initProfile(),
   ])
 

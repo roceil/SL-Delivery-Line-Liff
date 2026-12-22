@@ -49,6 +49,14 @@ export async function requireLineUserId(event: H3Event): Promise<string> {
   }
 
   const config = useRuntimeConfig()
+
+  // 本機假登入：前端的 LIFF 是替身（app/utils/devLiff.ts），token 不是 LINE 發的，問了一定被拒。
+  // import.meta.dev 在正式建置時為 false，這段會整個被移除，線上設了變數也不會生效
+  const devLineUserId = config.public.devLineUserId as string
+
+  if (import.meta.dev && devLineUserId)
+    return devLineUserId
+
   // LIFF ID 格式為 {channelId}-{suffix}，前段即為 LINE Login channel ID
   const channelId = (config.public.liffId as string | undefined)?.split('-')[0]
 
