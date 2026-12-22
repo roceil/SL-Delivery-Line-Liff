@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { BookingOrder } from '~/types/booking'
+
 definePageMeta({
   layout: 'life',
 })
@@ -33,22 +35,25 @@ const isShowingCompletedOrder = computed(() =>
 )
 
 // 以下三張對應表需涵蓋 orders_status 的所有狀態。
-// 缺項會落到 fallback 而顯示成「待確認」—— 行李其實已在運送中，客人卻看不出來。
 // in_delivery 為資料庫實際使用的狀態，in_transit 為相容舊值。
-function getStatusBadge(status: string) {
-  const map: Record<string, { text: string, cls: string }> = {
-    pending: { text: '待確認', cls: 'bg-neutral-200 text-neutral-600' },
-    confirmed: { text: '待交付', cls: 'bg-info-100 text-info-300' },
-    assigned: { text: '待交付', cls: 'bg-info-100 text-info-300' },
-    received: { text: '已收件', cls: 'bg-info-100 text-info-300' },
-    in_delivery: { text: '運送中', cls: 'bg-info-100 text-info-300' },
-    in_transit: { text: '運送中', cls: 'bg-info-100 text-info-300' },
-    delivered: { text: '已送達', cls: 'bg-success-100 text-success-300' },
-    completed: { text: '已完成', cls: 'bg-success-100 text-success-300' },
-    cancelled: { text: '已取消', cls: 'bg-danger-100 text-danger-300' },
-    overdue: { text: '逾期', cls: 'bg-danger-100 text-danger-300' },
+// 狀態文字見 app/utils/orderStatus.ts。
+function getStatusBadgeClass(order: BookingOrder) {
+  if (isAwaitingPayment(order))
+    return 'bg-danger-100 text-danger-300'
+
+  const map: Record<string, string> = {
+    pending: 'bg-neutral-200 text-neutral-600',
+    confirmed: 'bg-info-100 text-info-300',
+    assigned: 'bg-info-100 text-info-300',
+    received: 'bg-info-100 text-info-300',
+    in_delivery: 'bg-info-100 text-info-300',
+    in_transit: 'bg-info-100 text-info-300',
+    delivered: 'bg-success-100 text-success-300',
+    completed: 'bg-success-100 text-success-300',
+    cancelled: 'bg-danger-100 text-danger-300',
+    overdue: 'bg-danger-100 text-danger-300',
   }
-  return map[status] ?? { text: '待確認', cls: 'bg-neutral-200 text-neutral-600' }
+  return map[order.status] ?? 'bg-neutral-200 text-neutral-600'
 }
 
 function getProgressPercent(status: string) {
@@ -67,7 +72,10 @@ function getProgressPercent(status: string) {
   return map[status] ?? 0
 }
 
-function getProgressLabel(status: string) {
+function getProgressLabel(order: BookingOrder) {
+  if (isAwaitingPayment(order))
+    return '請完成付款'
+
   const map: Record<string, string> = {
     pending: '訂單確認中，請稍候',
     confirmed: '行李待交付',
@@ -80,7 +88,7 @@ function getProgressLabel(status: string) {
     cancelled: '訂單已取消',
     overdue: '逾期未交付，請聯繫客服',
   }
-  return map[status] ?? ''
+  return map[order.status] ?? ''
 }
 
 // ── 雙程訂單的分段顯示 ────────────────────────────────
@@ -321,9 +329,9 @@ onMounted(async () => {
                 shrink-0 rounded-rounded px-xs py-3xs text-2xs font-medium
                 tracking-wide
               "
-              :class="getStatusBadge(firstActiveOrder?.status ?? 'pending').cls"
+              :class="getStatusBadgeClass(firstActiveOrder)"
             >
-              {{ getStatusBadge(firstActiveOrder?.status ?? 'pending').text }}
+              {{ getOrderStatusLabel(firstActiveOrder) }}
             </span>
           </div>
 
@@ -437,7 +445,7 @@ onMounted(async () => {
               class="text-lg font-bold tracking-wide"
               style="background: linear-gradient(173deg, #4090E8 16%, #306CF7 62%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"
             >
-              {{ getProgressLabel(firstActiveOrder.status) }}
+              {{ getProgressLabel(firstActiveOrder) }}
             </p>
           </div>
 

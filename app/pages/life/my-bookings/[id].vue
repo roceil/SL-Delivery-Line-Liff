@@ -41,23 +41,26 @@ async function cancelOrder() {
   }
 }
 
-const statusLabel = computed(() => {
-  const config: Record<string, string> = {
-    pending: '訂單確認中',
-    confirmed: '待交付行李',
-    assigned: '待交付行李',
-    received: '已收件',
-    in_delivery: '運送中',
-    in_transit: '運送中',
-    delivered: '已完成',
-    completed: '已完成',
-    cancelled: '已取消',
-    overdue: '逾期',
-  }
-  return config[order.value?.status ?? ''] ?? '未知'
-})
+const { isPaying, payError, checkout } = useNewebpayCheckout()
+
+const canPay = computed(() => order.value != null && isAwaitingPayment(order.value))
+
+async function payOrder() {
+  if (!order.value)
+    return
+
+  await checkout({
+    orderId: order.value.id,
+    itemDesc: `行李寄送x${order.value.luggageCount}件`,
+  })
+}
+
+const statusLabel = computed(() => order.value ? getOrderStatusLabel(order.value) : '')
 
 const statusSubLabel = computed(() => {
+  if (canPay.value)
+    return '請完成付款'
+
   const config: Record<string, string> = {
     pending: '請稍候',
     confirmed: '請依時將行李送至門市',
@@ -190,31 +193,54 @@ const canCancel = computed(() =>
       <!-- 底部按鈕列（永遠固定在畫面最底部） -->
       <div
         class="
-          absolute inset-x-0 bottom-0 z-30 flex gap-2 rounded-t-lg border-t
-          border-white/50 px-5 py-3 pb-[43px]
+          absolute inset-x-0 bottom-0 z-30 flex flex-col gap-2 rounded-t-lg
+          border-t border-white/50 px-5 py-3 pb-[43px]
         "
         style="background: linear-gradient(9deg, #fff 0%, rgba(255,255,255,0.5) 100%); backdrop-filter: blur(12px); box-shadow: 0 -4px 12px rgba(0,0,0,0.06);"
       >
-        <button
-          v-if="canCancel"
-          type="button"
-          class="
-            flex-1 rounded-sm border border-neutral-200 py-3 text-base
-            font-medium text-neutral-900
-          "
-          @click="showCancelConfirm = true"
+        <p
+          v-if="payError"
+          role="alert"
+          class="rounded-sm bg-danger-100 p-3 text-sm text-danger-300"
         >
-          取消訂單
-        </button>
-        <NuxtLink
-          to="/life/profile/contact"
-          class="
-            flex-1 rounded-sm border border-neutral-200 py-3 text-center
-            text-base font-medium text-neutral-900
-          "
-        >
-          聯繫客服
-        </NuxtLink>
+          {{ payError }}
+        </p>
+        <div class="flex gap-2">
+          <button
+            v-if="canCancel"
+            type="button"
+            :disabled="isPaying"
+            class="
+              flex-1 rounded-sm border border-neutral-200 py-3 text-base
+              font-medium text-neutral-900
+            "
+            @click="showCancelConfirm = true"
+          >
+            取消訂單
+          </button>
+          <NuxtLink
+            to="/life/profile/contact"
+            class="
+              flex-1 rounded-sm border border-neutral-200 py-3 text-center
+              text-base font-medium text-neutral-900
+            "
+          >
+            聯繫客服
+          </NuxtLink>
+          <button
+            v-if="canPay"
+            type="button"
+            class="
+              flex-1 rounded-sm bg-primary-300 py-3 text-base font-medium
+              text-white
+              disabled:opacity-50
+            "
+            :disabled="isPaying"
+            @click="payOrder"
+          >
+            {{ isPaying ? '處理中...' : '重新付款' }}
+          </button>
+        </div>
       </div>
     </div>
 

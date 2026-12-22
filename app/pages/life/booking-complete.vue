@@ -192,6 +192,23 @@ function copyToClipboard(text: string) {
   navigator.clipboard.writeText(text)
 }
 
+const { isPaying, payError, checkout } = useNewebpayCheckout()
+
+// 藍新說成功但後台還沒同步時（confirming）不可顯示，否則客人會付第二次
+const canPay = computed(() =>
+  paymentResult.value === 'unpaid' && fetchedOrder.value != null && isAwaitingPayment(fetchedOrder.value),
+)
+
+async function payOrder() {
+  if (!fetchedOrder.value)
+    return
+
+  await checkout({
+    orderId: fetchedOrder.value.id,
+    itemDesc: `行李寄送x${fetchedOrder.value.luggageCount}件`,
+  })
+}
+
 function viewOrder() {
   const orderId = bookingFormStore.createdOrderId
   bookingFormStore.reset()
@@ -541,7 +558,45 @@ function viewOrder() {
       class="shrink-0 rounded-t-lg border border-white pb-6 backdrop-blur-md"
       style="background: linear-gradient(10deg, rgb(255,255,255) 0%, rgba(255,255,255,0.5) 100%); box-shadow: 0px -4px 20px 0px rgba(32,78,184,0.12);"
     >
-      <div class="flex gap-2 px-5 py-3">
+      <p
+        v-if="payError"
+        role="alert"
+        class="mx-5 mt-3 rounded-sm bg-danger-100 p-3 text-sm text-danger-300"
+      >
+        {{ payError }}
+      </p>
+      <div
+        v-if="canPay"
+        class="flex gap-2 px-5 py-3"
+      >
+        <button
+          type="button"
+          class="
+            flex flex-1 items-center justify-center rounded-sm border
+            border-neutral-200 bg-white px-5 py-3
+          "
+          :disabled="isPaying"
+          @click="viewOrder"
+        >
+          <span class="text-base font-medium text-neutral-900">查看訂單進度</span>
+        </button>
+        <button
+          type="button"
+          class="
+            flex flex-1 items-center justify-center rounded-sm bg-primary-300
+            px-5 py-3
+            disabled:opacity-50
+          "
+          :disabled="isPaying"
+          @click="payOrder"
+        >
+          <span class="text-base font-medium text-white">{{ isPaying ? '處理中...' : '重新付款' }}</span>
+        </button>
+      </div>
+      <div
+        v-else
+        class="flex gap-2 px-5 py-3"
+      >
         <NuxtLink
           to="/life/booking"
           class="

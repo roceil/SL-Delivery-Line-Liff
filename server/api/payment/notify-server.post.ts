@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
   }
 
   await markOrderPaid(
-    callback.merchantOrderNo!,
+    callback.orderNumber!,
     callback.amount,
     callback.tradeData!,
   )
