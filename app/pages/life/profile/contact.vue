@@ -1,20 +1,12 @@
 <script lang="ts" setup>
-// 聯絡資料須與官網一致（SL-Delivery-Frontend 的 runtimeConfig.public.contact）
+import { CONTACT } from '~/constants/contact'
+
 definePageMeta({
   layout: 'life-detail',
   title: '聯絡客服',
 })
 
-const router = useRouter()
-
-// 客人可能從訂單詳情、首頁或掃描頁過來，返回要回到原本那頁；直接開啟時沒有上一頁，改回首頁
-function goBack() {
-  if (window.history.state?.back) {
-    router.back()
-    return
-  }
-  router.push('/life')
-}
+const { goBack } = useGoBack()
 </script>
 
 <template>
@@ -76,7 +68,7 @@ function goBack() {
           客服電話
         </p>
         <a
-          href="tel:+88688613608"
+          :href="CONTACT.phoneHref"
           class="
             flex items-center gap-2 rounded-xl border border-neutral-300 px-5
             py-3
@@ -90,7 +82,7 @@ function goBack() {
             class="
               text-base leading-[1.5] font-medium tracking-wide text-primary-300
             "
-          >08-861-3608</span>
+          >{{ CONTACT.phone }}</span>
         </a>
       </div>
 
@@ -100,7 +92,7 @@ function goBack() {
           客服信箱
         </p>
         <a
-          href="mailto:island.porter.lq@gmail.com"
+          :href="`mailto:${CONTACT.email}`"
           class="
             flex items-center gap-2 rounded-xl border border-neutral-300 px-5
             py-3
@@ -114,7 +106,7 @@ function goBack() {
             class="
               text-base leading-[1.5] font-medium tracking-wide text-primary-300
             "
-          >island.porter.lq@gmail.com</span>
+          >{{ CONTACT.email }}</span>
         </a>
       </div>
 
@@ -124,7 +116,7 @@ function goBack() {
           聯絡地址
         </p>
         <a
-          href="https://www.google.com/maps?cid=23490288804876163"
+          :href="CONTACT.mapUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="
@@ -140,7 +132,7 @@ function goBack() {
             class="
               text-base leading-[1.5] font-medium tracking-wide text-primary-300
             "
-          >929 屏東縣琉球鄉中福村三民路 360-6 號</span>
+          >{{ CONTACT.address }}</span>
         </a>
       </div>
     </div>

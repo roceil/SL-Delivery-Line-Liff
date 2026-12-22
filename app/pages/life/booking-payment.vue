@@ -407,7 +407,7 @@ async function confirmSubmit() {
             訂單送出後無法自行修改！
           </p>
           <p class="text-neutral-900">
-            如需改期/更換民宿，請於「使用日前一天 18:00 前」聯繫客服協助。
+            如需改期/更換民宿，請於「使用日前一天 {{ CHANGE_BY }} 前」聯繫客服協助。
           </p>
         </div>
         <div class="flex gap-2">
