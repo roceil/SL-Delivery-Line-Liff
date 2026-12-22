@@ -1,6 +1,5 @@
 <script lang="ts" setup>
-// 電話、地址、地圖須與官網一致（SL-Delivery-Frontend 的 runtimeConfig.public.contact）。
-// 客服信箱尚未有正式的，拿到後再補上
+// 聯絡資料須與官網一致（SL-Delivery-Frontend 的 runtimeConfig.public.contact）
 definePageMeta({
   layout: 'life-detail',
   title: '聯絡客服',
@@ -92,6 +91,30 @@ function goBack() {
               text-base leading-[1.5] font-medium tracking-wide text-primary-300
             "
           >08-861-3608</span>
+        </a>
+      </div>
+
+      <!-- 客服信箱 -->
+      <div class="flex flex-col gap-1">
+        <p class="text-sm font-medium tracking-wide text-neutral-600">
+          客服信箱
+        </p>
+        <a
+          href="mailto:island.porter.lq@gmail.com"
+          class="
+            flex items-center gap-2 rounded-xl border border-neutral-300 px-5
+            py-3
+          "
+        >
+          <Icon
+            name="lucide:mail"
+            class="size-4 text-primary-300"
+          />
+          <span
+            class="
+              text-base leading-[1.5] font-medium tracking-wide text-primary-300
+            "
+          >island.porter.lq@gmail.com</span>
         </a>
       </div>
 
