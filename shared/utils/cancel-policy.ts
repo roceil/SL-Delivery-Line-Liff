@@ -8,6 +8,9 @@
 /** 截止時間：使用日前一天的這個時間（台灣時間） */
 export const CANCEL_BY = '17:00'
 
+/** 改期、更換民宿須在使用日前一天的這個時間前聯繫客服（台灣時間） */
+export const CHANGE_BY = '17:00'
+
 /** 取消時扣除的金流手續費比例 */
 export const CANCEL_FEE_RATE = 0.028
 

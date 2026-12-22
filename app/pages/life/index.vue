@@ -521,8 +521,8 @@ onMounted(async () => {
           幫助中心
         </h2>
         <div class="flex gap-xs">
-          <button
-            type="button"
+          <NuxtLink
+            to="/life/profile/faq"
             class="
               flex flex-1 flex-col items-start gap-xs overflow-hidden rounded-sm
               p-m shadow-down-100
@@ -534,7 +534,7 @@ onMounted(async () => {
               class="size-5 text-neutral-700"
             />
             <span class="text-md font-medium tracking-wide text-neutral-900">常見問題</span>
-          </button>
+          </NuxtLink>
 
           <NuxtLink
             to="/life/profile/contact"
