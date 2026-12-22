@@ -33,7 +33,8 @@ async function cancelOrder() {
     order.value = await bookingStore.fetchOrderById(orderId)
   }
   catch (err) {
-    cancelError.value = err instanceof Error ? err.message : '取消訂單失敗'
+    // 後端已寫好給客人看的原因；ofetch 的 message 含網址與狀態碼，不可直接顯示
+    cancelError.value = (err as { data?: { message?: string } }).data?.message || '取消訂單失敗，請稍後再試'
   }
   finally {
     isCancelling.value = false
@@ -77,7 +78,11 @@ const isCancelled = computed(() =>
 )
 
 const canCancel = computed(() =>
-  order.value != null && ['pending', 'confirmed'].includes(order.value.status as string),
+  order.value != null && canSelfCancel({
+    status: order.value.status,
+    category: order.value.category,
+    deliveryDate: order.value.bookingDate,
+  }),
 )
 
 // ── Bottom Sheet 拖曳邏輯 ────────────────────────────────
@@ -272,6 +277,7 @@ const sheetStyle = computed(() => {
 
     <LifeCancelOrderDialog
       :open="showCancelConfirm"
+      :order="order"
       :is-cancelling="isCancelling"
       :error-message="cancelError"
       @close="showCancelConfirm = false"

@@ -46,6 +46,7 @@ export interface BookingOrder {
   voucherId?: string // 取件憑證碼 (nano-id)，QR Code 核銷用，非訂單編號
   userId: string // LINE userId
   userName: string // 用戶名稱（旅客姓名）
+  category?: string // 後台的訂單分類：散客（直接預約）/ Trip / Klook ...，平台訂單不能自行取消
   phone?: string // 旅客電話
   status: BookingStatus
   bookingDate: string // YYYY-MM-DD
