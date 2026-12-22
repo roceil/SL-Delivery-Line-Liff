@@ -5,24 +5,10 @@ definePageMeta({
   layout: 'life-detail',
   title: '聯絡客服',
 })
-
-const { goBack } = useGoBack()
 </script>
 
 <template>
-  <div class="relative flex min-h-full flex-col">
-    <button
-      type="button"
-      aria-label="返回上一頁"
-      class="absolute top-1 left-1 flex size-10 items-center justify-center"
-      @click="goBack"
-    >
-      <Icon
-        name="lucide:chevron-left"
-        class="text-2xl text-neutral-900"
-      />
-    </button>
-
+  <div class="flex min-h-full flex-col">
     <!-- 頂部 Banner -->
     <div
       class="
