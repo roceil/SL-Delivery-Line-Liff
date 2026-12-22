@@ -23,14 +23,12 @@ export default defineEventHandler(async (event): Promise<CreatePaymentResponse> 
   const config = useRuntimeConfig()
   const body = await readBody<CreatePaymentRequest>(event)
 
-  // 要求登入，避免任意對他人訂單產生付款單
-  await requireLineUserId(event)
-
   const { orderId, itemDesc, email, paymentMethod } = body
 
   // 付款金額一律由後台的費用明細決定，不接受 client 傳入的金額
   // （否則使用者可在瀏覽器把金額改成 1 元付掉整筆訂單，且藍新仍會正常簽章）
-  const order = await backstationFetch<OrderAmountResponse>(`/api/orders/${orderId}`)
+  // 只能替自己的訂單產生付款單
+  const order = await requireOwnOrder<OrderAmountResponse>(event, orderId)
   const amount = order.totalAmount
 
   if (amount == null || amount <= 0) {
