@@ -43,7 +43,7 @@ const bookingFormStore = useBookingFormStore()
         <div class="flex flex-col gap-2 text-base">
           <div class="flex items-center justify-between">
             <span class="text-neutral-600">服務方案</span>
-            <span class="text-neutral-900">{{ bookingFormStore.serviceType === 'round_trip' ? '雙程套票' : '單程運送' }}</span>
+            <span class="text-neutral-900">{{ bookingFormStore.selectedPlan?.name ?? '—' }}</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-neutral-600">單價</span>

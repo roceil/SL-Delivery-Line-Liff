@@ -8,6 +8,7 @@
     "preinstall": "npx only-allow pnpm",
     "build": "nuxt build",
     "dev": "nuxt dev",
+    "dev:local": "doppler run -p sl-delivery-line-liff -c dev --preserve-env=NUXT_BACKSTATION_API_URL -- env ACCESS_ALLOWED_IPS= NUXT_PUBLIC_DEV_LINE_USER_ID=U00000000000000000000000000000000 nuxt dev --host 127.0.0.1",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
@@ -44,7 +45,7 @@
   "dependencies": {
     "@iconify-json/lucide": "^1.2.98",
     "@line/bot-sdk": "^10.5.0",
-    "@line/liff": "^2.27.3",
+    "@line/liff": "^2.32.1",
     "@nuxt/fonts": "^0.11.4",
     "jsqr": "^1.4.0",
     "qrcode": "^1.5.4",

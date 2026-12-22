@@ -1,4 +1,4 @@
-import { buildCheckCode, decryptTradeInfo, hashTradeInfo } from './newebpay'
+import { buildCheckCode, decryptTradeInfo, hashTradeInfo, orderNumberOfMerchantNo } from './newebpay'
 
 /** 驗證失敗的原因，會作為 query 參數帶到完成頁，方便對照 log */
 export type NewebpayCallbackFailure
@@ -20,7 +20,10 @@ export interface NewebpayCallbackResult {
    * 因此失敗原因一律沿用這段原文，不自己編。
    */
   message?: string
+  /** 送給藍新的編號，每次付款都不同；僅供 log 與藍新後台對照 */
   merchantOrderNo?: string
+  /** 我方的訂單編號 */
+  orderNumber?: string
   amount?: number
   /** 供退款與對帳使用的交易明細（TradeNo / Auth / Card4No / PayTime 等） */
   tradeData?: Record<string, unknown>
@@ -107,6 +110,7 @@ export function parseNewebpayCallback(
     status,
     message,
     merchantOrderNo,
+    orderNumber: orderNumberOfMerchantNo(merchantOrderNo),
     amount: Number.isFinite(amount) ? amount : undefined,
     tradeData: result,
   }
@@ -115,6 +119,7 @@ export function parseNewebpayCallback(
 interface OrderPaymentState {
   paymentStatus?: string | null
   totalAmount?: number | null
+  paymentTradeData?: { TradeNo?: string } | null
 }
 
 export type MarkOrderPaidOutcome
@@ -150,28 +155,40 @@ const SETTLED_PAYMENT_STATUSES = new Set([
  * 永久失敗需人工對帳補單。
  */
 export async function markOrderPaid(
-  merchantOrderNo: string,
+  orderNumber: string,
   amount: number | undefined,
   tradeData: Record<string, unknown>,
 ): Promise<MarkOrderPaidOutcome> {
   let order: OrderPaymentState | null = null
 
   try {
-    order = await backstationFetch<OrderPaymentState>(`/api/orders/${merchantOrderNo}`)
+    order = await backstationFetch<OrderPaymentState>(`/api/orders/${orderNumber}`)
   }
   catch (error) {
     // 查不到訂單不代表付款無效，仍嘗試寫入，讓下方重試與告警機制接手
-    console.error('[payment] 查詢訂單現況失敗，略過冪等與金額檢查', { merchantOrderNo, error })
+    console.error('[payment] 查詢訂單現況失敗，略過冪等與金額檢查', { orderNumber, error })
   }
 
   if (order?.paymentStatus === 'paid') {
-    console.warn('[payment] 訂單已標記為已付款，略過重複處理', { merchantOrderNo })
+    // 每次付款的商店訂單編號都不同，藍新不會幫忙擋重複付款（例如客人開兩個分頁各付一次）。
+    // 交易序號不同代表真的收了兩筆錢，必須留下紀錄讓人工退其中一筆
+    const paidTradeNo = order.paymentTradeData?.TradeNo
+    if (paidTradeNo && tradeData.TradeNo && paidTradeNo !== tradeData.TradeNo) {
+      console.error('[payment][需人工處理] 同一張訂單重複付款，需退還其中一筆', {
+        orderNumber,
+        paidTradeNo,
+        duplicateTradeNo: tradeData.TradeNo,
+      })
+      return 'already-paid'
+    }
+
+    console.warn('[payment] 訂單已標記為已付款，略過重複處理', { orderNumber })
     return 'already-paid'
   }
 
   if (order?.paymentStatus && SETTLED_PAYMENT_STATUSES.has(order.paymentStatus)) {
     console.error('[payment][需人工處理] 已進入退款流程的訂單收到付款通知，未覆寫狀態', {
-      merchantOrderNo,
+      orderNumber,
       currentPaymentStatus: order.paymentStatus,
       tradeData,
     })
@@ -180,7 +197,7 @@ export async function markOrderPaid(
 
   if (amount != null && order?.totalAmount != null && amount !== order.totalAmount) {
     console.error('[payment] 付款金額與訂單金額不符，拒絕標記已付款', {
-      merchantOrderNo,
+      orderNumber,
       paidAmount: amount,
       orderAmount: order.totalAmount,
     })
@@ -191,12 +208,12 @@ export async function markOrderPaid(
 
   for (let attempt = 0; attempt <= delays.length; attempt++) {
     try {
-      await backstationFetch(`/api/orders/${merchantOrderNo}`, {
+      await backstationFetch(`/api/orders/${orderNumber}`, {
         method: 'PATCH',
         body: { paymentStatus: 'paid', paymentTradeData: tradeData },
       })
 
-      console.warn('[payment] 已標記為已付款', { merchantOrderNo, attempt })
+      console.warn('[payment] 已標記為已付款', { orderNumber, attempt })
       return 'updated'
     }
     catch (error) {
@@ -204,13 +221,13 @@ export async function markOrderPaid(
 
       if (delay == null) {
         console.error(
-          `[payment][需人工處理] 訂單 ${merchantOrderNo} 已於藍新付款成功，但寫入 Backstation 失敗`,
-          { merchantOrderNo, tradeData, error },
+          `[payment][需人工處理] 訂單 ${orderNumber} 已於藍新付款成功，但寫入 Backstation 失敗`,
+          { orderNumber, tradeData, error },
         )
         return 'sync-failed'
       }
 
-      console.error('[payment] 標記已付款失敗，稍後重試', { merchantOrderNo, attempt, delay, error })
+      console.error('[payment] 標記已付款失敗，稍後重試', { orderNumber, attempt, delay, error })
       await new Promise(resolve => setTimeout(resolve, delay))
     }
   }

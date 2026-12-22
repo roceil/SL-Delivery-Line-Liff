@@ -1,12 +1,28 @@
 <script lang="ts" setup>
+import { CONTACT } from '~/constants/contact'
+
 definePageMeta({
   layout: 'life-detail',
   title: '聯絡客服',
 })
+
+const { goBack } = useGoBack()
 </script>
 
 <template>
-  <div class="flex min-h-full flex-col">
+  <div class="relative flex min-h-full flex-col">
+    <button
+      type="button"
+      aria-label="返回上一頁"
+      class="absolute top-1 left-1 flex size-10 items-center justify-center"
+      @click="goBack"
+    >
+      <Icon
+        name="lucide:chevron-left"
+        class="text-2xl text-neutral-900"
+      />
+    </button>
+
     <!-- 頂部 Banner -->
     <div
       class="
@@ -52,7 +68,7 @@ definePageMeta({
           客服電話
         </p>
         <a
-          href="tel:081234567"
+          :href="CONTACT.phoneHref"
           class="
             flex items-center gap-2 rounded-xl border border-neutral-300 px-5
             py-3
@@ -66,7 +82,7 @@ definePageMeta({
             class="
               text-base leading-[1.5] font-medium tracking-wide text-primary-300
             "
-          >08-1234567</span>
+          >{{ CONTACT.phone }}</span>
         </a>
       </div>
 
@@ -76,7 +92,7 @@ definePageMeta({
           客服信箱
         </p>
         <a
-          href="mailto:hello@gmail.com"
+          :href="`mailto:${CONTACT.email}`"
           class="
             flex items-center gap-2 rounded-xl border border-neutral-300 px-5
             py-3
@@ -90,7 +106,7 @@ definePageMeta({
             class="
               text-base leading-[1.5] font-medium tracking-wide text-primary-300
             "
-          >hello@gmail.com</span>
+          >{{ CONTACT.email }}</span>
         </a>
       </div>
 
@@ -100,7 +116,7 @@ definePageMeta({
           聯絡地址
         </p>
         <a
-          href="https://maps.google.com/?q=屏東縣琉球鄉三民路161號"
+          :href="CONTACT.mapUrl"
           target="_blank"
           rel="noopener noreferrer"
           class="
@@ -116,7 +132,7 @@ definePageMeta({
             class="
               text-base leading-[1.5] font-medium tracking-wide text-primary-300
             "
-          >屏東縣琉球鄉三民路 161 號</span>
+          >{{ CONTACT.address }}</span>
         </a>
       </div>
     </div>

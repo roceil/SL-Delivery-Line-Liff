@@ -1,6 +1,9 @@
 <script lang="ts" setup>
-defineProps<{
+import type { BookingOrder } from '~/types/booking'
+
+const props = defineProps<{
   open: boolean
+  order: BookingOrder
   isCancelling: boolean
   errorMessage: string
 }>()
@@ -9,6 +12,15 @@ const emit = defineEmits<{
   close: []
   confirm: []
 }>()
+
+const refundText = computed(() => {
+  if (props.order.paymentStatus !== 'paid')
+    return '這筆訂單還沒付款，取消不會產生任何費用。'
+  if (props.order.totalAmount == null)
+    return `取消後將扣除 ${CANCEL_FEE_PERCENT} 金流手續費，餘額退回原付款方式。`
+
+  return `取消後將退款 NT$ ${refundAmountOf(props.order.totalAmount)}（已扣除 ${CANCEL_FEE_PERCENT} 金流手續費），退回原付款方式。`
+})
 </script>
 
 <template>
@@ -21,9 +33,11 @@ const emit = defineEmits<{
       <h3 class="mb-4 text-lg font-bold text-neutral-900">
         確認取消訂單
       </h3>
-      <p class="mb-4 text-base text-neutral-600">
-        確定要取消此訂單嗎？此操作無法復原。
-      </p>
+      <div class="mb-4 flex flex-col gap-1 text-base text-neutral-600">
+        <p>確定要取消此訂單嗎？此操作無法復原。</p>
+        <p>{{ refundText }}</p>
+        <p>使用日前一天 {{ CANCEL_BY }} 後就不能自行取消。</p>
+      </div>
       <div
         v-if="errorMessage"
         class="mb-4 rounded-sm bg-danger-100 p-3 text-sm text-danger-300"
