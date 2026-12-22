@@ -5,6 +5,7 @@
 !app
 !public
 !server
+!shared
 !nuxt.config.ts
 !tsconfig.json
 !eslint.config.js
