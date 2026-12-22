@@ -37,6 +37,14 @@ async function confirmSubmit() {
     return
   }
 
+  // 停在這頁跨過午夜，原本選的明天會變成當天
+  const dateError = bookingFormStore.getBookingDateError()
+  if (dateError) {
+    submitError.value = dateError
+    showConfirmModal.value = false
+    return
+  }
+
   try {
     isSubmitting.value = true
     submitError.value = ''

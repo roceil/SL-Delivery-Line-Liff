@@ -12,16 +12,6 @@ const deliveryOptions = computed(() =>
   locations.value.filter(loc => loc.id !== bookingFormStore.pickupLocation?.id),
 )
 
-function selectPickupLocation(event: Event) {
-  const id = Number((event.target as HTMLSelectElement).value)
-  bookingFormStore.pickupLocation = locations.value.find(l => l.id === id) ?? null
-}
-
-function selectDeliveryLocation(event: Event) {
-  const id = Number((event.target as HTMLSelectElement).value)
-  bookingFormStore.deliveryLocation = locations.value.find(l => l.id === id) ?? null
-}
-
 function swapLocations() {
   const tmp = bookingFormStore.pickupLocation
   bookingFormStore.pickupLocation = bookingFormStore.deliveryLocation
@@ -44,44 +34,13 @@ function swapLocations() {
     </div>
 
     <!-- 寄件地點 -->
-    <div class="mb-4 flex flex-col gap-1">
-      <span class="text-sm font-medium text-neutral-600">寄件地點</span>
-      <div class="relative">
-        <select
-          class="
-            w-full appearance-none rounded-[6px] border border-neutral-200
-            bg-white px-3 py-2 pr-8 text-base
-            focus:ring-1 focus:ring-primary-300 focus:outline-none
-          "
-          :class="bookingFormStore.pickupLocation ? 'text-neutral-900' : `
-            text-neutral-500
-          `"
-          :value="bookingFormStore.pickupLocation?.id ?? ''"
-          @change="selectPickupLocation"
-        >
-          <option
-            value=""
-            disabled
-          >
-            你行李來（小琉球碼頭門市）
-          </option>
-          <option
-            v-for="loc in pickupOptions"
-            :key="loc.id"
-            :value="loc.id"
-          >
-            {{ loc.name }}
-          </option>
-        </select>
-        <Icon
-          name="lucide:chevron-down"
-          class="
-            pointer-events-none absolute top-1/2 right-2 -translate-y-1/2
-            text-neutral-500
-          "
-        />
-      </div>
-    </div>
+    <LifeLocationPicker
+      v-model="bookingFormStore.pickupLocation"
+      class="mb-4"
+      label="寄件地點"
+      placeholder="你行李來（小琉球碼頭門市）"
+      :options="pickupOptions"
+    />
 
     <!-- 交換按鈕 -->
     <div class="mb-4 flex justify-center">
@@ -98,42 +57,12 @@ function swapLocations() {
 
     <!-- 送達地點 -->
     <div class="flex flex-col gap-1">
-      <span class="text-sm font-medium text-neutral-600">送達地點</span>
-      <div class="relative">
-        <select
-          class="
-            w-full appearance-none rounded-[6px] border border-neutral-200
-            bg-white px-3 py-2 pr-8 text-base
-            focus:ring-1 focus:ring-primary-300 focus:outline-none
-          "
-          :class="bookingFormStore.deliveryLocation ? 'text-neutral-900' : `
-            text-neutral-500
-          `"
-          :value="bookingFormStore.deliveryLocation?.id ?? ''"
-          @change="selectDeliveryLocation"
-        >
-          <option
-            value=""
-            disabled
-          >
-            僅限小琉球島內民宿
-          </option>
-          <option
-            v-for="loc in deliveryOptions"
-            :key="loc.id"
-            :value="loc.id"
-          >
-            {{ loc.name }}
-          </option>
-        </select>
-        <Icon
-          name="lucide:chevron-down"
-          class="
-            pointer-events-none absolute top-1/2 right-2 -translate-y-1/2
-            text-neutral-500
-          "
-        />
-      </div>
+      <LifeLocationPicker
+        v-model="bookingFormStore.deliveryLocation"
+        label="送達地點"
+        placeholder="僅限小琉球島內民宿"
+        :options="deliveryOptions"
+      />
       <p class="px-1 text-xs text-info-300">
         建議使用 Google Map 上的全銜
       </p>
