@@ -27,6 +27,8 @@ export const useBookingFormStore = defineStore('booking-form', () => {
   const deliveryLocation = ref<Location | null>(null)
   const bookingDate = ref('')
   const returnDate = ref('')
+  const isPlatformOrder = computed(() => platformOrderId.value !== null)
+  const earliestBookingDate = computed(() => earliestBookingDateOf(isPlatformOrder.value))
   const recipientName = ref('')
   const recipientPhone = ref('')
   const notes = ref('')
@@ -42,6 +44,18 @@ export const useBookingFormStore = defineStore('booking-form', () => {
   // 計算金額
   const unitPrice = computed(() => selectedPlan.value?.price ?? 0)
   const totalPrice = computed(() => unitPrice.value * luggageCount.value)
+
+  /** 日期不能預約的原因，還沒選日期時為 null；頁面可能開著跨日，因此每次呼叫都重新判斷 */
+  function getBookingDateError() {
+    if (!bookingDate.value)
+      return null
+
+    return bookingDateErrorOf({
+      bookingDate: bookingDate.value,
+      returnDate: serviceType.value === 'round_trip' ? returnDate.value : undefined,
+      isPlatformOrder: isPlatformOrder.value,
+    })
+  }
 
   /** 載入 LINE 方案；還沒選、或選的方案已經下架時，預設選第一個 */
   async function fetchPlans() {
@@ -116,6 +130,7 @@ export const useBookingFormStore = defineStore('booking-form', () => {
     deliveryLocation,
     bookingDate,
     returnDate,
+    earliestBookingDate,
     recipientName,
     recipientPhone,
     notes,
@@ -125,6 +140,7 @@ export const useBookingFormStore = defineStore('booking-form', () => {
     createdVoucherId,
     unitPrice,
     totalPrice,
+    getBookingDateError,
     fetchPlans,
     setPlatformOrder,
     setCreatedOrder,

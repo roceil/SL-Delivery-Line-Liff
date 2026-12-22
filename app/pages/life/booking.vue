@@ -34,6 +34,7 @@ const isFormValid = computed(() => {
     && bookingFormStore.pickupLocation !== null
     && bookingFormStore.deliveryLocation !== null
     && bookingFormStore.bookingDate !== ''
+    && !bookingFormStore.getBookingDateError()
     && (bookingFormStore.serviceType !== 'round_trip' || bookingFormStore.returnDate !== '')
     && bookingFormStore.recipientName !== ''
     && bookingFormStore.recipientPhone !== ''
@@ -88,6 +89,11 @@ function goToPayment() {
   }
   if (!bookingFormStore.bookingDate) {
     formError.value = '請選擇寄件日期'
+    return
+  }
+  const dateError = bookingFormStore.getBookingDateError()
+  if (dateError) {
+    formError.value = dateError
     return
   }
   if (!bookingFormStore.recipientName) {
