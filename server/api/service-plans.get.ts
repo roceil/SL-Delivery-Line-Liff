@@ -4,6 +4,8 @@ interface BackstationPlan {
   price: number
   isRoundTrip: boolean
   enableStatus: string
+  /** 販售管道：null 一般、'website' 官網、'line' LINE */
+  channel?: string | null
 }
 
 /** LINE 專用的運送方案（後台「價格管理」販售管道選 LINE 的），只回啟用中的 */
@@ -14,7 +16,8 @@ export default defineEventHandler(async () => {
     })
 
     return plans
-      .filter(plan => plan.enableStatus === 'active')
+      // 舊版後台不認得 channel=line，會回傳全部方案（含官網價、Klook 補單用的），這裡必須自己再過濾一次
+      .filter(plan => plan.channel === 'line' && plan.enableStatus === 'active')
       .map(plan => ({
         id: plan.id,
         name: plan.name,
