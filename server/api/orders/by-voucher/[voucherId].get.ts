@@ -8,17 +8,21 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // 至少要求登入。訂單擁有者的比對需由 Backstation 支援（LIFF 端無訂單歸屬資料）
+  // 先確認登入，避免未登入者拿這支來試憑證號碼
   await requireLineUserId(event)
 
+  let found: { id: string }
+
   try {
-    // 代理請求到 Backstation API
-    const response = await backstationFetch<{ id: string }>(`/api/orders/by-voucher/${voucherId}`)
-    return response
+    found = await backstationFetch<{ id: string }>(`/api/orders/by-voucher/${encodeURIComponent(voucherId)}`)
   }
-  catch (error: any) {
+  catch (error) {
     console.error('Failed to query order by voucher from Backstation:', error)
 
     throw toBackstationError(error, '查詢訂單失敗')
   }
+
+  await requireOwnOrder(event, found.id)
+
+  return { id: found.id }
 })
