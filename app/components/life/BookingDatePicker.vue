@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 const bookingFormStore = useBookingFormStore()
 
-const today = computed(() => new Date().toISOString().split('T')[0])
+const dateError = computed(() => bookingFormStore.getBookingDateError())
 </script>
 
 <template>
@@ -25,7 +25,7 @@ const today = computed(() => new Date().toISOString().split('T')[0])
         <input
           v-model="bookingFormStore.bookingDate"
           type="date"
-          :min="today"
+          :min="bookingFormStore.earliestBookingDate"
           class="
             w-full rounded-xs border border-neutral-200 bg-white px-3 py-2
             text-base text-neutral-900
@@ -41,7 +41,7 @@ const today = computed(() => new Date().toISOString().split('T')[0])
         <input
           v-model="bookingFormStore.returnDate"
           type="date"
-          :min="bookingFormStore.bookingDate || today"
+          :min="bookingFormStore.bookingDate || bookingFormStore.earliestBookingDate"
           class="
             w-full rounded-xs border border-neutral-200 bg-white px-3 py-2
             text-base text-neutral-900
@@ -49,6 +49,14 @@ const today = computed(() => new Date().toISOString().split('T')[0])
           "
         >
       </div>
+      <!-- 有些手機的日期選單不會擋掉不能選的日期 -->
+      <p
+        v-if="dateError"
+        role="alert"
+        class="text-sm text-danger-300"
+      >
+        {{ dateError }}
+      </p>
     </div>
   </div>
 </template>

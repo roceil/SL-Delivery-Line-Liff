@@ -1,5 +1,6 @@
 interface CreateOrderRequest {
   deliveryDate: string
+  returnDate?: string
   pickupTime: string
   luggageCount: number
   pickupLocationId: string
@@ -56,6 +57,16 @@ export default defineEventHandler(async (event): Promise<CreateOrderResponse> =>
   // 以驗證過的 lineUserId 覆蓋 client 傳入的值，避免冒用他人身分建立訂單
   const lineUserId = await requireLineUserId(event)
   const payload: CreateOrderRequest = { ...body, lineUserId }
+
+  const dateError = bookingDateErrorOf({
+    bookingDate: String(payload.deliveryDate ?? ''),
+    returnDate: payload.returnDate,
+    isPlatformOrder: Boolean(payload.platformType && payload.platformOrderId),
+  })
+
+  if (dateError) {
+    throw createError({ statusCode: 400, message: dateError })
+  }
 
   try {
     const response = await backstationFetch<CreateOrderResponse>(`/api/orders`, {
