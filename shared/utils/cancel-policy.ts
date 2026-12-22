@@ -42,15 +42,18 @@ export function cancelDeadlineOf(deliveryDate: string) {
   return Date.parse(`${deliveryDate}T${CANCEL_BY}:00+08:00`) - DAY_MS
 }
 
-export function canSelfCancel(order: CancellableOrder, now = Date.now()) {
+/** 不能自行取消的原因（給客人看的文字）；可以取消時為 null */
+export function cancelBlockedReasonOf(order: CancellableOrder, now = Date.now()) {
   if (isPlatformOrder(order))
-    return false
-  if (!SELF_CANCELLABLE_STATUSES.includes(order.status))
-    return false
-  if (!order.deliveryDate)
-    return false
+    return '此訂單的退改依原購買平台規定，請至原平台取消'
+  if (order.status === 'assigned')
+    return '訂單已排入運送行程，無法自行取消，請聯繫客服'
+  if (!SELF_CANCELLABLE_STATUSES.includes(order.status) || !order.deliveryDate)
+    return '此訂單目前無法自行取消，請聯繫客服'
+  if (now >= cancelDeadlineOf(order.deliveryDate))
+    return `已超過使用日前一天 ${CANCEL_BY}，無法自行取消，請聯繫客服`
 
-  return now < cancelDeadlineOf(order.deliveryDate)
+  return null
 }
 
 /**

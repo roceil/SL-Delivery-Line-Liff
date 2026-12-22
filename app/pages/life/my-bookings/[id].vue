@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BookingOrder } from '~/types/booking'
+import type { BookingOrder, OrderLegKey } from '~/types/booking'
 
 definePageMeta({
   layout: 'life',
@@ -12,6 +12,7 @@ const { isLoading } = storeToRefs(bookingStore)
 
 const orderId = route.params.id as string
 const order = ref<BookingOrder | null>(null)
+const activeLegKey = ref<OrderLegKey>('outbound')
 
 const showCancelConfirm = ref(false)
 const isCancelling = ref(false)
@@ -80,12 +81,24 @@ const isCancelled = computed(() =>
   order.value?.status === 'cancelled',
 )
 
-const canCancel = computed(() =>
-  order.value != null && canSelfCancel({
+const cancelBlockedReason = computed(() => {
+  if (!order.value)
+    return null
+
+  return cancelBlockedReasonOf({
     status: order.value.status,
     category: order.value.category,
     deliveryDate: order.value.bookingDate,
-  }),
+  })
+})
+
+const canCancel = computed(() => order.value != null && !cancelBlockedReason.value)
+
+/** 行李交出去之前客人才會想取消，之後不必再說明為什麼沒有取消鈕 */
+const cancelHint = computed(() =>
+  ['pending', 'confirmed', 'assigned'].includes(order.value?.status ?? '')
+    ? cancelBlockedReason.value
+    : null,
 )
 </script>
 
@@ -117,33 +130,20 @@ const canCancel = computed(() =>
   </div>
 
   <template v-else>
-    <!-- 全螢幕容器（蓋過底部導覽列） -->
-    <div class="fixed inset-0 z-20 flex flex-col overflow-hidden bg-neutral-100">
-      <!-- 標題列：底部導覽列被蓋住，這裡是回列表的唯一入口 -->
+    <!--
+      保留底部導覽列：付款後從完成頁進來時，LINE 的返回可能退回藍新付款頁，
+      客人要能從「我的訂單」回到列表
+    -->
+    <div class="flex h-full flex-col overflow-hidden bg-neutral-100">
       <header
         class="
-          flex shrink-0 items-center border-b border-neutral-100 bg-white p-1
+          flex h-12 shrink-0 items-center justify-center border-b
+          border-neutral-100 bg-white
         "
       >
-        <NuxtLink
-          to="/life/my-bookings"
-          aria-label="返回訂單列表"
-          class="flex size-10 items-center justify-center"
-        >
-          <Icon
-            name="lucide:chevron-left"
-            class="text-2xl text-neutral-900"
-          />
-        </NuxtLink>
-        <h1
-          class="
-            flex-1 text-center text-lg font-bold tracking-wide text-neutral-900
-          "
-        >
+        <h1 class="text-lg font-bold tracking-wide text-neutral-900">
           訂單詳情
         </h1>
-        <!-- 與返回鍵等寬，讓標題置中 -->
-        <div class="size-10"></div>
       </header>
 
       <!-- 可捲動的訂單內容 -->
@@ -178,11 +178,15 @@ const canCancel = computed(() =>
           </div>
 
           <LifeOrderProgressSteps
+            v-model:active-leg-key="activeLegKey"
             :order="order"
             :is-cancelled="isCancelled"
           />
 
-          <LifeOrderInfoCard :order="order" />
+          <LifeOrderInfoCard
+            :order="order"
+            :active-leg-key="activeLegKey"
+          />
 
           <LifeOrderCheckoutSummary :order="order" />
 
@@ -190,11 +194,11 @@ const canCancel = computed(() =>
         </div>
       </div>
 
-      <!-- 底部按鈕列（永遠固定在畫面最底部） -->
+      <!-- 按鈕列（固定在導覽列上方） -->
       <div
         class="
-          absolute inset-x-0 bottom-0 z-30 flex flex-col gap-2 rounded-t-lg
-          border-t border-white/50 px-5 py-3 pb-[43px]
+          flex shrink-0 flex-col gap-2 rounded-t-lg border-t border-white/50
+          px-5 py-3
         "
         style="background: linear-gradient(9deg, #fff 0%, rgba(255,255,255,0.5) 100%); backdrop-filter: blur(12px); box-shadow: 0 -4px 12px rgba(0,0,0,0.06);"
       >
@@ -204,6 +208,12 @@ const canCancel = computed(() =>
           class="rounded-sm bg-danger-100 p-3 text-sm text-danger-300"
         >
           {{ payError }}
+        </p>
+        <p
+          v-if="cancelHint"
+          class="text-center text-sm text-neutral-600"
+        >
+          {{ cancelHint }}
         </p>
         <div class="flex gap-2">
           <button

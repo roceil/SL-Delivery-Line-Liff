@@ -7,8 +7,6 @@ definePageMeta({
   title: '常見問題',
 })
 
-const { goBack } = useGoBack()
-
 const openItemId = ref<string>('booking')
 
 function toggleItem(id: string) {
@@ -24,17 +22,6 @@ function toggleItem(id: string) {
   <div class="flex flex-col gap-6 px-4 py-6">
     <!-- 頁面標題 -->
     <div class="flex items-center gap-2">
-      <button
-        type="button"
-        aria-label="返回上一頁"
-        class="-ml-2 flex size-10 items-center justify-center"
-        @click="goBack"
-      >
-        <Icon
-          name="lucide:chevron-left"
-          class="text-2xl text-neutral-900"
-        />
-      </button>
       <Icon
         name="lucide:circle-help"
         class="size-5 text-neutral-900"
