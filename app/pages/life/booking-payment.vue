@@ -100,29 +100,9 @@ async function confirmSubmit() {
       class="shrink-0 rounded-b-sm"
       style="background: linear-gradient(16deg, rgb(255,255,255) 0%, rgba(255,255,255,0.5) 100%);"
     >
-      <!-- Nav bar -->
-      <div class="flex items-center justify-center p-1">
-        <button
-          class="flex items-center justify-center p-2"
-          @click="router.back()"
-        >
-          <Icon
-            name="lucide:chevron-left"
-            class="text-2xl text-neutral-900"
-          />
-        </button>
-        <div class="flex flex-1 items-center justify-center">
-          <span class="text-lg font-bold tracking-wide text-neutral-900">你行李來</span>
-        </div>
-        <button
-          class="flex items-center justify-center p-2"
-          @click="router.push('/life')"
-        >
-          <Icon
-            name="lucide:x"
-            class="text-2xl text-neutral-900"
-          />
-        </button>
+      <!-- 返回與關閉由 LINE 的標題列提供，這裡不重複放 -->
+      <div class="flex h-12 items-center justify-center">
+        <span class="text-lg font-bold tracking-wide text-neutral-900">你行李來</span>
       </div>
 
       <!-- Stepper（step 2 active） -->

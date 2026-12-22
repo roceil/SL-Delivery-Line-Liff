@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BookingOrder, OrderLeg } from '~/types/booking'
+import type { BookingOrder, OrderLeg, OrderLegKey } from '~/types/booking'
 
 const props = defineProps<{
   order: BookingOrder
@@ -127,7 +127,7 @@ function legStepTimes(leg: OrderLeg) {
 }
 
 interface LegView {
-  key: 'outbound' | 'inbound'
+  key: OrderLegKey
   badge: string
   from: string
   to: string
@@ -144,7 +144,7 @@ const legViews = computed<LegView[]>(() => {
   if (!legs)
     return []
 
-  const build = (key: 'outbound' | 'inbound', badge: string, from: string, to: string): LegView | null => {
+  const build = (key: OrderLegKey, badge: string, from: string, to: string): LegView | null => {
     const leg = legs[key]
     if (!leg)
       return null
@@ -179,8 +179,8 @@ const isRoundTrip = computed(() =>
   props.order.servicePlan === 'round_trip' && legViews.value.length > 0,
 )
 
-/** 分頁預設停在去程 */
-const activeLegKey = ref<'outbound' | 'inbound'>('outbound')
+/** 目前選的分頁，由頁面持有，讓下方的訂單資訊跟著切換 */
+const activeLegKey = defineModel<OrderLegKey>('activeLegKey', { required: true })
 
 const activeLeg = computed(() =>
   legViews.value.find(leg => leg.key === activeLegKey.value) ?? legViews.value[0] ?? null,

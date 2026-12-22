@@ -1,9 +1,21 @@
 <script lang="ts" setup>
-import type { BookingOrder } from '~/types/booking'
+import type { BookingOrder, OrderLegKey } from '~/types/booking'
 
-defineProps<{
+const props = defineProps<{
   order: BookingOrder
+  /** 運送紀錄目前選的那一程，回程的起訖點與日期和去程不同 */
+  activeLegKey: OrderLegKey
 }>()
+
+const route = computed(() => {
+  const pickup = { name: props.order.pickupLocation.name, icon: 'lucide:store' }
+  const delivery = { name: props.order.deliveryLocation.name, icon: 'lucide:map-pin' }
+
+  if (props.activeLegKey === 'inbound')
+    return { from: delivery, to: pickup, dateLabel: '回程日期', date: props.order.legs?.inbound?.taskDate ?? '' }
+
+  return { from: pickup, to: delivery, dateLabel: '去程日期', date: props.order.bookingDate }
+})
 
 function formatDate(dateString: string) {
   if (!dateString)
@@ -36,12 +48,12 @@ async function copyToClipboard(text: string) {
       >
         <div class="flex rounded-rounded bg-[#e4effb] p-2">
           <Icon
-            name="lucide:store"
+            :name="route.from.icon"
             class="text-xl text-primary-300"
           />
         </div>
         <span class="font-medium text-neutral-900">
-          {{ order.pickupLocation.name }}
+          {{ route.from.name }}
         </span>
       </div>
       <div class="flex justify-center">
@@ -55,12 +67,12 @@ async function copyToClipboard(text: string) {
       >
         <div class="flex rounded-rounded bg-[#e4effb] p-2">
           <Icon
-            name="lucide:map-pin"
+            :name="route.to.icon"
             class="text-xl text-primary-300"
           />
         </div>
         <span class="flex-1 font-medium text-neutral-900">
-          {{ order.deliveryLocation.name }}
+          {{ route.to.name }}
         </span>
       </div>
     </div>
@@ -107,9 +119,9 @@ async function copyToClipboard(text: string) {
         </span>
       </div>
       <div class="flex items-center gap-2 text-base">
-        <span class="min-w-[76px] shrink-0 text-neutral-600">去程日期</span>
+        <span class="min-w-[76px] shrink-0 text-neutral-600">{{ route.dateLabel }}</span>
         <span class="flex-1 text-right text-neutral-900">
-          {{ formatDate(order.bookingDate) }}
+          {{ formatDate(route.date) }}
         </span>
       </div>
     </div>
