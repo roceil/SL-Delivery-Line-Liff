@@ -80,12 +80,24 @@ const isCancelled = computed(() =>
   order.value?.status === 'cancelled',
 )
 
-const canCancel = computed(() =>
-  order.value != null && canSelfCancel({
+const cancelBlockedReason = computed(() => {
+  if (!order.value)
+    return null
+
+  return cancelBlockedReasonOf({
     status: order.value.status,
     category: order.value.category,
     deliveryDate: order.value.bookingDate,
-  }),
+  })
+})
+
+const canCancel = computed(() => order.value != null && !cancelBlockedReason.value)
+
+/** 行李交出去之前客人才會想取消，之後不必再說明為什麼沒有取消鈕 */
+const cancelHint = computed(() =>
+  ['pending', 'confirmed', 'assigned'].includes(order.value?.status ?? '')
+    ? cancelBlockedReason.value
+    : null,
 )
 </script>
 
@@ -204,6 +216,12 @@ const canCancel = computed(() =>
           class="rounded-sm bg-danger-100 p-3 text-sm text-danger-300"
         >
           {{ payError }}
+        </p>
+        <p
+          v-if="cancelHint"
+          class="text-center text-sm text-neutral-600"
+        >
+          {{ cancelHint }}
         </p>
         <div class="flex gap-2">
           <button

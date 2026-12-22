@@ -29,12 +29,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: '訂單僅能取消，其他修改請聯繫客服' })
   }
 
-  if (isPlatformOrder(order)) {
-    throw createError({ statusCode: 409, message: '此訂單的退改依原購買平台規定，請至原平台取消' })
-  }
+  const blockedReason = cancelBlockedReasonOf(order)
 
-  if (!canSelfCancel(order)) {
-    throw createError({ statusCode: 409, message: '此訂單目前無法自行取消，請聯繫客服' })
+  if (blockedReason) {
+    throw createError({ statusCode: 409, message: blockedReason })
   }
 
   const isPaid = order.paymentStatus === 'paid'
