@@ -1,6 +1,10 @@
 import tailwindcss from '@tailwindcss/vite'
 import { appDescription } from './app/constants/index'
 
+// 需要用 https 通道開發時才設定（例如 lq-porter-dev.starlines.com.tw）；
+// 沒設定就走 localhost，熱更新才連得到本機
+const devTunnelHost = process.env.DEV_TUNNEL_HOST
+
 export default defineNuxtConfig({
   devtools: { enabled: true },
 
@@ -13,16 +17,16 @@ export default defineNuxtConfig({
     plugins: [
       tailwindcss(),
     ],
-    server: {
-      allowedHosts: [
-        'lq-porter-dev.starlines.com.tw',
-      ],
-      hmr: {
-        host: 'lq-porter-dev.starlines.com.tw',
-        protocol: 'wss',
-        clientPort: 443,
-      },
-    },
+    server: devTunnelHost
+      ? {
+          allowedHosts: [devTunnelHost],
+          hmr: {
+            host: devTunnelHost,
+            protocol: 'wss',
+            clientPort: 443,
+          },
+        }
+      : {},
   },
 
   modules: [
@@ -111,6 +115,8 @@ export default defineNuxtConfig({
     public: {
       liffId: process.env.NUXT_PUBLIC_LIFF_ID || '',
       appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000',
+      // 本機假登入要扮演的 LINE 使用者 ID，只在 nuxt dev 有效（見 app/composables/useLiff.ts）
+      devLineUserId: process.env.NUXT_PUBLIC_DEV_LINE_USER_ID || '',
     },
   },
 

@@ -26,14 +26,24 @@ Backstation。
 
 ## 開發指令
 
-- **開發伺服器**: `pnpm dev`（port 3003）
+- **本機開發**: `pnpm dev:local`（port 3003，免 LINE 登入，見下方說明）
+- **開發伺服器**: `pnpm dev`（port 3003，走真的 LINE 登入）
 - **建置專案**: `pnpm build`
 - **預覽建置結果**: `pnpm preview`
 - **程式碼檢查**: `pnpm lint`（`pnpm lint:fix` 會掃全專案並自動修改，注意波及範圍）
 - **型別檢查**: `pnpm typecheck`
 
-本機開發需同時啟動 Backstation，並以 ngrok 之類的工具提供 https 網址，
-再把該網址填回 LINE Developers 的 LIFF Endpoint URL 與 Webhook URL。
+### 本機假登入
+
+LINE 登入完一律導回 LIFF 的 Endpoint URL，回不到 localhost，所以 `pnpm dev:local`
+會用固定的測試客人直接當成已登入（`NUXT_PUBLIC_DEV_LINE_USER_ID`）。
+環境變數取自 Doppler 的 dev，預設連測試機的 Backstation；要連本機的就在前面加
+`NUXT_BACKSTATION_API_URL=http://localhost:<port>`。
+
+- 只在 `nuxt dev` 有效，正式建置會移除（`import.meta.dev`）
+- 測不到：LINE 內掃 QR Code、官方帳號 Webhook、藍新付款通知，這些請用測試機
+- 要用 https 通道測真的 LINE 登入時，設定 `DEV_TUNNEL_HOST=<通道網域>` 再跑 `pnpm dev`，
+  並使用開發專用的 LIFF ID。**不可更改正式機 LIFF 的 Endpoint URL**，真客人會被帶到你的電腦
 
 ## 技術堆疊
 
