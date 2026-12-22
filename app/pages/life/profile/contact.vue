@@ -1,12 +1,37 @@
 <script lang="ts" setup>
+// 電話、地址、地圖須與官網一致（SL-Delivery-Frontend 的 runtimeConfig.public.contact）。
+// 客服信箱尚未有正式的，拿到後再補上
 definePageMeta({
   layout: 'life-detail',
   title: '聯絡客服',
 })
+
+const router = useRouter()
+
+// 客人可能從訂單詳情、首頁或掃描頁過來，返回要回到原本那頁；直接開啟時沒有上一頁，改回首頁
+function goBack() {
+  if (window.history.state?.back) {
+    router.back()
+    return
+  }
+  router.push('/life')
+}
 </script>
 
 <template>
-  <div class="flex min-h-full flex-col">
+  <div class="relative flex min-h-full flex-col">
+    <button
+      type="button"
+      aria-label="返回上一頁"
+      class="absolute top-1 left-1 flex size-10 items-center justify-center"
+      @click="goBack"
+    >
+      <Icon
+        name="lucide:chevron-left"
+        class="text-2xl text-neutral-900"
+      />
+    </button>
+
     <!-- 頂部 Banner -->
     <div
       class="
@@ -52,7 +77,7 @@ definePageMeta({
           客服電話
         </p>
         <a
-          href="tel:081234567"
+          href="tel:+88688613608"
           class="
             flex items-center gap-2 rounded-xl border border-neutral-300 px-5
             py-3
@@ -66,31 +91,7 @@ definePageMeta({
             class="
               text-base leading-[1.5] font-medium tracking-wide text-primary-300
             "
-          >08-1234567</span>
-        </a>
-      </div>
-
-      <!-- 客服信箱 -->
-      <div class="flex flex-col gap-1">
-        <p class="text-sm font-medium tracking-wide text-neutral-600">
-          客服信箱
-        </p>
-        <a
-          href="mailto:hello@gmail.com"
-          class="
-            flex items-center gap-2 rounded-xl border border-neutral-300 px-5
-            py-3
-          "
-        >
-          <Icon
-            name="lucide:mail"
-            class="size-4 text-primary-300"
-          />
-          <span
-            class="
-              text-base leading-[1.5] font-medium tracking-wide text-primary-300
-            "
-          >hello@gmail.com</span>
+          >08-861-3608</span>
         </a>
       </div>
 
@@ -100,7 +101,7 @@ definePageMeta({
           聯絡地址
         </p>
         <a
-          href="https://maps.google.com/?q=屏東縣琉球鄉三民路161號"
+          href="https://www.google.com/maps?cid=23490288804876163"
           target="_blank"
           rel="noopener noreferrer"
           class="
@@ -116,7 +117,7 @@ definePageMeta({
             class="
               text-base leading-[1.5] font-medium tracking-wide text-primary-300
             "
-          >屏東縣琉球鄉三民路 161 號</span>
+          >929 屏東縣琉球鄉中福村三民路 360-6 號</span>
         </a>
       </div>
     </div>
