@@ -528,8 +528,8 @@ onMounted(async () => {
             <span class="text-md font-medium tracking-wide text-neutral-900">常見問題</span>
           </button>
 
-          <button
-            type="button"
+          <NuxtLink
+            to="/life/profile/contact"
             class="
               flex flex-1 flex-col items-start gap-xs rounded-sm p-m
               shadow-down-100
@@ -541,7 +541,7 @@ onMounted(async () => {
               class="size-5 text-neutral-700"
             />
             <span class="text-md font-medium tracking-wide text-neutral-900">聯絡客服</span>
-          </button>
+          </NuxtLink>
         </div>
       </section>
 

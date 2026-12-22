@@ -206,15 +206,15 @@ const canCancel = computed(() =>
         >
           取消訂單
         </button>
-        <button
-          type="button"
+        <NuxtLink
+          to="/life/profile/contact"
           class="
-            flex-1 rounded-sm border border-neutral-200 py-3 text-base
-            font-medium text-neutral-900
+            flex-1 rounded-sm border border-neutral-200 py-3 text-center
+            text-base font-medium text-neutral-900
           "
         >
           聯繫客服
-        </button>
+        </NuxtLink>
       </div>
     </div>
 
