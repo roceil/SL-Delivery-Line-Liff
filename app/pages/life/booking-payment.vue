@@ -8,6 +8,8 @@ const lineStore = useLineStore()
 const bookingFormStore = useBookingFormStore()
 const bookingStore = useBookingStore()
 
+const { checkout } = useNewebpayCheckout()
+
 const isSubmitting = ref(false)
 const submitError = ref('')
 const showConfirmModal = ref(false)
@@ -66,50 +68,20 @@ async function confirmSubmit() {
     sessionStorage.setItem('payment_order_id', newOrder.id)
     sessionStorage.setItem('payment_voucher_id', newOrder.voucherId ?? '')
 
-    // Step 2: 向 server 取得藍新加密參數
+    // Step 2: 前往藍新付款頁
     const itemDesc = `行李寄送-${plan.name}x${bookingFormStore.luggageCount}件`
 
-    const { apiFetch } = useApiFetch()
-    const paymentParams = await apiFetch<{
-      merchantId: string
-      tradeInfo: string
-      tradeSha: string
-      version: string
-      apiUrl: string
-    }>('/api/payment/create', {
-      method: 'POST',
-      body: {
-        // 金額由 server 依後台費用明細決定，這裡不傳
-        orderId: newOrder.id,
-        itemDesc,
-        paymentMethod: bookingFormStore.paymentMethod,
-      },
+    const isRedirecting = await checkout({
+      orderId: newOrder.id,
+      itemDesc,
+      paymentMethod: bookingFormStore.paymentMethod,
     })
 
     showConfirmModal.value = false
 
-    // Step 3: 動態建立隱藏表單並送出至藍新付款頁
-    const form = document.createElement('form')
-    form.method = 'POST'
-    form.action = paymentParams.apiUrl
-
-    const fields: Record<string, string> = {
-      MerchantID: paymentParams.merchantId,
-      TradeInfo: paymentParams.tradeInfo,
-      TradeSha: paymentParams.tradeSha,
-      Version: paymentParams.version,
-    }
-
-    for (const [name, value] of Object.entries(fields)) {
-      const input = document.createElement('input')
-      input.type = 'hidden'
-      input.name = name
-      input.value = value
-      form.appendChild(input)
-    }
-
-    document.body.appendChild(form)
-    form.submit()
+    // 訂單已經建好了，留在這頁再送一次會變成兩筆，改到訂單詳情重新付款
+    if (!isRedirecting)
+      await router.replace(`/life/my-bookings/${newOrder.id}`)
   }
   catch (err) {
     submitError.value = err instanceof Error ? err.message : '建立訂單失敗，請稍後再試'

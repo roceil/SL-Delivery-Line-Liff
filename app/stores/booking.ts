@@ -254,6 +254,7 @@ export const useBookingStore = defineStore('booking', () => {
         luggageCount: number
         servicePlan?: string | null
         totalAmount?: number | null
+        paymentStatus?: string | null
         status: string
         pickupLocation: {
           id: string
@@ -291,6 +292,7 @@ export const useBookingStore = defineStore('booking', () => {
             luggageCount: apiOrder.luggageCount,
             servicePlan: apiOrder.servicePlan ?? null,
             totalAmount: apiOrder.totalAmount ?? null,
+            paymentStatus: apiOrder.paymentStatus ?? null,
             pickupLocation: {
               id: Number.parseInt(apiOrder.pickupLocation.id, 10),
               name: apiOrder.pickupLocation.name,

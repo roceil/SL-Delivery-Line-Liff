@@ -1,4 +1,4 @@
-import { encryptTradeInfo, hashTradeInfo } from '../../utils/newebpay'
+import { encryptTradeInfo, hashTradeInfo, merchantOrderNoOf } from '../../utils/newebpay'
 
 interface CreatePaymentRequest {
   orderId: string
@@ -7,7 +7,11 @@ interface CreatePaymentRequest {
   paymentMethod: 'line_pay' | 'credit_card' | 'apple_pay'
 }
 
-interface OrderAmountResponse {
+interface PayableOrderResponse {
+  orderNumber?: string
+  status: string
+  category?: string | null
+  paymentStatus?: string | null
   totalAmount?: number | null
 }
 
@@ -28,7 +32,17 @@ export default defineEventHandler(async (event): Promise<CreatePaymentResponse> 
   // 付款金額一律由後台的費用明細決定，不接受 client 傳入的金額
   // （否則使用者可在瀏覽器把金額改成 1 元付掉整筆訂單，且藍新仍會正常簽章）
   // 只能替自己的訂單產生付款單
-  const order = await requireOwnOrder<OrderAmountResponse>(event, orderId)
+  const order = await requireOwnOrder<PayableOrderResponse>(event, orderId)
+
+  // 商店訂單編號每次不同，藍新不會擋重複付款，已付款的單必須在這裡擋下
+  if (order.paymentStatus === 'paid') {
+    throw createError({ statusCode: 409, message: '此訂單已完成付款，不需要再付一次' })
+  }
+
+  if (!isAwaitingPayment(order)) {
+    throw createError({ statusCode: 409, message: '此訂單目前無法線上付款，請聯繫客服' })
+  }
+
   const amount = order.totalAmount
 
   if (amount == null || amount <= 0) {
@@ -51,8 +65,7 @@ export default defineEventHandler(async (event): Promise<CreatePaymentResponse> 
 
   const timeStamp = Math.floor(Date.now() / 1000).toString()
 
-  // MerchantOrderNo 長度限制 30 字元，UUID 去除連字號後取前 30 碼
-  const merchantOrderNo = orderId.replace(/-/g, '').slice(0, 30)
+  const orderNumber = order.orderNumber || orderId
 
   // 付款方式 mapping
   const paymentParams: Record<string, number> = {}
@@ -71,14 +84,14 @@ export default defineEventHandler(async (event): Promise<CreatePaymentResponse> 
     RespondType: 'JSON',
     TimeStamp: timeStamp,
     Version: '2.0',
-    MerchantOrderNo: merchantOrderNo,
+    MerchantOrderNo: merchantOrderNoOf(orderNumber),
     Amt: amount,
     ItemDesc: itemDesc,
     // ReturnURL 由買家的瀏覽器導回，客人若在導回前關閉 LINE 就收不到結果；
     // NotifyURL 由藍新伺服器直接背景通知，不受客人端行為影響，兩者都會送達
     ReturnURL: `${origin}/api/payment/notify`,
     NotifyURL: `${origin}/api/payment/notify-server`,
-    ClientBackURL: `${origin}/life/booking-complete`,
+    ClientBackURL: `${origin}/life/booking-complete?orderNo=${encodeURIComponent(orderNumber)}`,
     ...paymentParams,
   }
 

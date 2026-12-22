@@ -65,7 +65,7 @@ function closeVoucher() {
     <div class="flex flex-col gap-1 py-1">
       <div class="flex items-center gap-4">
         <span class="w-[60px] shrink-0 text-sm text-neutral-600">訂單狀態</span>
-        <LifeStatusBadge :status="order.status" />
+        <LifeStatusBadge :order="order" />
       </div>
       <div class="flex items-center gap-4">
         <span class="w-[60px] shrink-0 text-sm text-neutral-600">訂單編號</span>
