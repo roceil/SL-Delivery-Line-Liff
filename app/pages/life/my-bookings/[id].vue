@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BookingOrder } from '~/types/booking'
+import type { BookingOrder, OrderLegKey } from '~/types/booking'
 
 definePageMeta({
   layout: 'life',
@@ -12,6 +12,7 @@ const { isLoading } = storeToRefs(bookingStore)
 
 const orderId = route.params.id as string
 const order = ref<BookingOrder | null>(null)
+const activeLegKey = ref<OrderLegKey>('outbound')
 
 const showCancelConfirm = ref(false)
 const isCancelling = ref(false)
@@ -178,11 +179,15 @@ const canCancel = computed(() =>
           </div>
 
           <LifeOrderProgressSteps
+            v-model:active-leg-key="activeLegKey"
             :order="order"
             :is-cancelled="isCancelled"
           />
 
-          <LifeOrderInfoCard :order="order" />
+          <LifeOrderInfoCard
+            :order="order"
+            :active-leg-key="activeLegKey"
+          />
 
           <LifeOrderCheckoutSummary :order="order" />
 

@@ -35,6 +35,8 @@ export interface OrderLeg {
   scheduleId: string | null // 尚未排入行程時為 null
 }
 
+export type OrderLegKey = 'outbound' | 'inbound'
+
 export interface OrderLegs {
   outbound: OrderLeg | null
   inbound: OrderLeg | null
