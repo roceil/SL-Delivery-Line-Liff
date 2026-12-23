@@ -49,6 +49,11 @@ export default defineNuxtConfig({
 
   app: {
     head: {
+      // 圖示用官網的 Logo 做的；瀏覽器會把舊圖示記很久，換圖時把 v 加 1 才會重抓
+      link: [
+        { rel: 'icon', href: '/favicon.ico?v=2', sizes: '16x16 32x32 48x48' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png?v=2' },
+      ],
       meta: [
         { name: 'description', content: appDescription },
         {
